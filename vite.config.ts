@@ -10,6 +10,8 @@ export default defineConfig({
         main: resolve(__dirname, "index.html"),
         privacy: resolve(__dirname, "privacy.html"),
         terms: resolve(__dirname, "terms.html"),
+        guideKey: resolve(__dirname, "how-to-find-the-key-of-a-beat.html"),
+        guideAutotune: resolve(__dirname, "how-to-set-auto-tune-to-a-beat.html"),
       },
     },
   },
