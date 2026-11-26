@@ -163,8 +163,9 @@ versions; where a control was uncertain it's marked in code:
 
 - [ ] Replace `example.com` in `index.html` (canonical, OG, source link),
       `public/robots.txt`, and `public/sitemap.xml` with your real domain.
-- [ ] Add a real **`/og-image.png`** (referenced for social previews; currently
-      missing — social cards will have no image until added).
+- [x] ~~Add a real `/og-image.png`~~ — done (plus `favicon.svg`, `favicon-32.png`,
+      `apple-touch-icon.png`). Regenerate anytime with `npm run assets` after
+      editing `scripts/gen-assets.mjs`.
 - [ ] Point the footer **"Source code"** link at your public repo (AGPL requirement).
 - [ ] `public/ads.txt` — replace `pub-0000000000000000` with your AdSense publisher id.
 - [ ] `src/config.ts` — AdSense publisher id + 3 slot ids.
