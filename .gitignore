@@ -1,0 +1,9 @@
+node_modules
+dist
+*.log
+.DS_Store
+.vite
+# Local labeled beats you drop into the eval set are not committed by default.
+eval/audio/*.mp3
+eval/audio/*.wav
+!eval/audio/.gitkeep
