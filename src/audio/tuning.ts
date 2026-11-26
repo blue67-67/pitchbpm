@@ -1,8 +1,20 @@
-import type { EssentiaLike, WasmVector } from "./essentia";
+import type { EssentiaLike } from "./essentia";
 import type { TuningResult } from "./types";
 import { centsFrom440 } from "./theory";
 
 export const DETUNE_THRESHOLD_CENTS = 5;
+
+// Ignore spectral peaks below this frequency when estimating tuning. Kick drums
+// and 808 fundamentals dump a lot of inharmonic low-frequency energy that
+// otherwise drags the tuning estimate (measured: a 440 Hz beat read as 434 Hz
+// / -23 cents when the kick was included). Tonal content and bass *harmonics*
+// above this floor still carry the true tuning.
+const TUNING_MIN_FREQ = 150;
+const FRAME_SIZE = 4096;
+// Sparse hop (> frame size): we only need a global estimate, so we sample the
+// track rather than analyze every frame. Keeps a 10-minute file fast and cheap
+// on memory.
+const HOP_SIZE = 8192;
 
 function median(xs: number[]): number {
   if (xs.length === 0) return 440;
@@ -12,40 +24,54 @@ function median(xs: number[]): number {
 }
 
 /**
- * Estimate A4 tuning reference in Hz. Uses Essentia's TuningFrequencyExtractor
- * (native per-frame estimates); we take the median across frames so a few noisy
- * (drum-heavy) frames don't drag the result. Returns both the Hz value fed to
- * key detection and the cents deviation for display.
+ * Estimate A4 tuning reference in Hz. For each sampled frame we take spectral
+ * peaks above the kick band and ask Essentia's TuningFrequency for that frame's
+ * reference; the median across frames is robust to a few noisy frames. The Hz
+ * value is fed into key detection so detuned beats are keyed correctly.
  */
 export function estimateTuning(essentia: EssentiaLike, signal: Float32Array): TuningResult {
-  let out: { tuningFrequency: WasmVector } | null = null;
-  let hz = 440;
-  const vecIn = essentia.arrayToVector(signal);
+  const vals: number[] = [];
+  const frames = essentia.FrameGenerator(signal, FRAME_SIZE, HOP_SIZE);
   try {
-    out = essentia.TuningFrequencyExtractor(vecIn, 4096, 2048);
-    const v = out.tuningFrequency;
-    const n = typeof v?.size === "function" ? v.size() : 0;
-    if (n > 0) {
-      const vals: number[] = [];
-      for (let i = 0; i < n; i++) {
-        const f = v.get(i);
-        // Guard against absurd/zero estimates from silent or atonal frames.
-        if (Number.isFinite(f) && f > 300 && f < 600) vals.push(f);
+    const n = frames.size();
+    for (let i = 0; i < n; i++) {
+      const frame = frames.get(i);
+      const win = essentia.Windowing(frame, true, FRAME_SIZE, "blackmanharris62");
+      const spec = essentia.Spectrum(win.frame, FRAME_SIZE);
+      const peaks = essentia.SpectralPeaks(
+        spec.spectrum,
+        0.00005, // magnitudeThreshold
+        5000, // maxFrequency
+        100, // maxPeaks
+        TUNING_MIN_FREQ, // minFrequency  <-- skip the kick
+        "magnitude", // orderBy
+        44100,
+      );
+      try {
+        if (peaks.frequencies.size() > 0) {
+          const tf = essentia.TuningFrequency(peaks.frequencies, peaks.magnitudes, 1);
+          const f = tf.tuningFrequency;
+          if (Number.isFinite(f) && f > 300 && f < 600) vals.push(f);
+        }
+      } finally {
+        win.frame.delete();
+        spec.spectrum.delete();
+        peaks.frequencies.delete();
+        peaks.magnitudes.delete();
       }
-      hz = median(vals);
-    } else if (typeof (v as unknown as number) === "number") {
-      hz = v as unknown as number;
     }
   } finally {
-    out?.tuningFrequency?.delete?.();
-    vecIn.delete();
+    frames.delete();
   }
 
-  // TuningFrequencyExtractor folds into one semitone, so values near a semitone
-  // boundary can wrap (e.g. ~466 ≈ A#). Fold back into the 415..466 octave band
-  // around 440 so we always report A4, not a neighbouring semitone.
-  while (hz > 440 * Math.pow(2, 0.5 / 12)) hz /= Math.pow(2, 1 / 12);
-  while (hz < 440 / Math.pow(2, 0.5 / 12)) hz *= Math.pow(2, 1 / 12);
+  let hz = median(vals);
+
+  // TuningFrequency folds into one semitone; fold back into the octave band
+  // around 440 so we always report A4, never a neighbouring semitone.
+  const semi = Math.pow(2, 1 / 12);
+  const halfSemi = Math.pow(2, 0.5 / 12);
+  while (hz > 440 * halfSemi) hz /= semi;
+  while (hz < 440 / halfSemi) hz *= semi;
 
   const cents = centsFrom440(hz);
   return {

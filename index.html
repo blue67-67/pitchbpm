@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Free Key, BPM &amp; Tuning Finder for Beats</title>
+    <meta
+      name="description"
+      content="Free key &amp; BPM finder for beats — plus the exact Auto-Tune settings to match. Drop an MP3 or WAV and get the key, tempo and tuning instantly. Runs in your browser; your beat never leaves your device."
+    />
+    <link rel="canonical" href="https://example.com/" />
+    <meta name="robots" content="index,follow" />
+
+    <!-- Open Graph / social -->
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Free Key, BPM &amp; Tuning Finder for Beats" />
+    <meta
+      property="og:description"
+      content="Drop a beat, get the key, BPM and tuning instantly — plus how to set your Auto-Tune. 100% in your browser."
+    />
+    <meta property="og:image" content="/og-image.png" />
+    <meta property="og:url" content="https://example.com/" />
+    <meta name="twitter:card" content="summary_large_image" />
+
+    <!-- FAQ structured data (SEO) -->
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "How accurate is the key and BPM detection?",
+            "acceptedText": "",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "It uses the Essentia audio-analysis engine with multi-profile key voting and a beat-tracking tempo estimator, and shows a real confidence level for every result. No automatic key detector is perfect, so the relative key and a runner-up are shown when two keys are close."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Does my beat get uploaded?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "No. All analysis runs locally in your browser. Your audio file never leaves your device and nothing is sent to a server."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "What files can I analyze?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "MP3 and WAV files up to about 60 MB or 10 minutes."
+            }
+          }
+        ]
+      }
+    </script>
+  </head>
+  <body>
+    <!-- Cookie-consent / CMP hook (hidden unless config.consent.required) -->
+    <div id="consent-banner" class="consent-banner hidden" role="dialog" aria-live="polite" hidden>
+      <p>
+        We use cookies for ads and basic analytics.
+        <!-- TODO(verify): replace this placeholder with a Google-certified CMP for EU/UK. -->
+      </p>
+      <div class="consent-actions">
+        <button id="consent-accept" class="btn btn-small" type="button">Accept</button>
+        <button id="consent-decline" class="btn btn-small btn-ghost" type="button">Decline</button>
+      </div>
+    </div>
+
+    <header class="site-header">
+      <div class="wrap">
+        <a class="brand" href="/">
+          <span class="brand-mark" aria-hidden="true">◈</span>
+          <span data-site-name>KeyDrop</span>
+        </a>
+        <nav class="site-nav">
+          <a href="#faq">FAQ</a>
+          <a href="/privacy.html">Privacy</a>
+        </nav>
+      </div>
+    </header>
+
+    <!-- Top leaderboard ad (fixed height, reserved) -->
+    <div class="ad-slot ad-leaderboard" data-ad="leaderboard" aria-hidden="true"></div>
+
+    <main class="wrap">
+      <section class="hero">
+        <h1>Find the <span class="accent">key</span>, <span class="accent">BPM</span> &amp; tuning of any beat</h1>
+        <p class="tagline">
+          Drop an MP3 or WAV — get the key, tempo and tuning instantly, plus exactly how to set your
+          Auto-Tune to match. <strong>Your beat never leaves your device.</strong>
+        </p>
+      </section>
+
+      <!-- TOOL -->
+      <section id="tool" aria-label="Analyze a beat">
+        <div
+          id="dropzone"
+          class="dropzone"
+          role="button"
+          tabindex="0"
+          aria-label="Drop an MP3 or WAV file here, or press Enter to choose a file"
+        >
+          <div class="dz-icon" aria-hidden="true">⬆</div>
+          <p class="dz-title">Drag &amp; drop your beat</p>
+          <p class="dz-sub">MP3 or WAV · up to ~60&nbsp;MB / 10&nbsp;min</p>
+          <button type="button" class="btn" id="choose-btn" tabindex="-1">Choose file</button>
+          <input id="file-input" type="file" accept=".mp3,.wav,audio/mpeg,audio/wav,audio/x-wav" hidden />
+        </div>
+        <p class="privacy-line">🔒 100% private — analysis happens in your browser, nothing is uploaded.</p>
+      </section>
+
+      <!-- PROGRESS -->
+      <section id="progress" class="hidden" aria-label="Analyzing" aria-live="polite">
+        <div class="progress-card">
+          <p class="progress-stage" id="progress-stage">Analyzing…</p>
+          <div
+            class="progress-track"
+            role="progressbar"
+            aria-valuemin="0"
+            aria-valuemax="100"
+            aria-valuenow="0"
+          >
+            <div class="progress-bar" id="progress-bar"></div>
+          </div>
+          <p class="progress-hint">Crunching the whole track for the most accurate result…</p>
+        </div>
+      </section>
+
+      <!-- RESULTS (filled by JS) -->
+      <section id="results" class="hidden" aria-label="Results"></section>
+
+      <!-- ERROR -->
+      <section id="error" class="hidden" aria-label="Error">
+        <div class="error-card">
+          <p class="error-title">Hmm, that didn't work</p>
+          <p id="error-msg" class="error-body"></p>
+          <button class="btn" id="error-retry" type="button">Try another file</button>
+        </div>
+      </section>
+
+      <!-- FAQ (SEO + help) -->
+      <section id="faq" class="faq">
+        <h2>FAQ</h2>
+        <details open>
+          <summary>How accurate is it?</summary>
+          <p>
+            Detection runs on the Essentia audio-analysis engine with multi-profile key voting and a
+            beat-tracking tempo estimator. Every result shows a real <em>confidence</em> level — no
+            detector is perfect, so when two keys are close we show the relative key and a runner-up.
+          </p>
+        </details>
+        <details>
+          <summary>Is my beat uploaded anywhere?</summary>
+          <p>No. Everything runs locally in your browser — your file never leaves your device.</p>
+        </details>
+        <details>
+          <summary>Why does it show a half-time BPM too?</summary>
+          <p>
+            Trap and plugg beats are often tracked at half speed (e.g. 70 vs 140). We pick the most
+            likely tempo and always show the half/double-time partner so you can choose.
+          </p>
+        </details>
+        <details>
+          <summary>What's "tuning / A4"?</summary>
+          <p>
+            Some beats aren't tuned to the standard A4 = 440 Hz. If yours is off by 5 cents or more we
+            flag it and tell you the exact reference pitch to set in your pitch corrector so your
+            vocals lock in.
+          </p>
+        </details>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="wrap">
+        <p>
+          <span data-site-name>KeyDrop</span> · analysis runs locally in your browser.
+          <a href="/privacy.html">Privacy</a> · <a href="/terms.html">Terms</a>
+        </p>
+        <p class="footer-credit">
+          <a data-footer-link href="#" hidden></a>
+        </p>
+        <p class="footer-oss">
+          Open source (AGPL-3.0). <a href="https://example.com/source" rel="nofollow">Source code</a>.
+        </p>
+      </div>
+    </footer>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

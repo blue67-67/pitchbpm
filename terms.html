@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Terms of Use</title>
+    <meta name="description" content="Terms of use for this free key, BPM and tuning finder." />
+    <style>
+      :root { --bg:#0b0d12; --panel:#141822; --border:#2a3242; --text:#f2f5fa; --dim:#93a0b5; --accent:#6ee7b7; }
+      * { box-sizing:border-box; }
+      body { margin:0; background:var(--bg); color:var(--text); font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif; line-height:1.6; }
+      .wrap { max-width:760px; margin:0 auto; padding:40px 20px 80px; }
+      a { color:var(--accent); }
+      h1 { font-size:2rem; letter-spacing:-0.02em; }
+      h2 { margin-top:32px; font-size:1.2rem; }
+      .meta { color:var(--dim); font-size:0.9rem; }
+      .back { display:inline-block; margin-bottom:24px; color:var(--dim); }
+      p, li { color:#d7deea; }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <a class="back" href="/">← Back to the tool</a>
+      <h1>Terms of Use</h1>
+      <p class="meta">Last updated: <span data-updated>2026</span></p>
+
+      <h2>1. The service</h2>
+      <p>
+        This site provides automated estimates of the musical key, tempo (BPM) and tuning of audio
+        files you choose to analyze, plus suggested settings for pitch-correction software. It is
+        provided free of charge, "as is", for your convenience.
+      </p>
+
+      <h2>2. No guarantee of accuracy</h2>
+      <p>
+        Automated audio analysis is not perfect. Results are estimates and may be wrong, especially
+        for atonal, drum-only, or heavily processed material. Always trust your own ears. We are not
+        liable for any outcome resulting from reliance on the results.
+      </p>
+
+      <h2>3. Acceptable use</h2>
+      <p>
+        Only analyze audio you have the right to use. You are responsible for your files and your use
+        of the results. Do not attempt to disrupt or abuse the service.
+      </p>
+
+      <h2>4. Trademarks</h2>
+      <p>
+        Plugin and product names (Auto-Tune, Melodyne, Waves, FL Studio, Graillon, etc.) are
+        trademarks of their respective owners and are used here only to describe compatibility. This
+        site is not affiliated with or endorsed by those companies.
+      </p>
+
+      <h2>5. Open source</h2>
+      <p>
+        This site is open source under the AGPL-3.0 license. The corresponding source code is
+        available via the link in the site footer.
+      </p>
+
+      <h2>6. Changes</h2>
+      <p>We may update these terms; continued use after changes constitutes acceptance.</p>
+    </div>
+    <script>document.querySelector("[data-updated]").textContent = new Date().getFullYear();</script>
+  </body>
+</html>

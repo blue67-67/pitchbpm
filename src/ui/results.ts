@@ -1,0 +1,138 @@
+import type { AnalysisResult, Confidence } from "../audio/types";
+import { pcName } from "../audio/theory";
+import { renderPitchPanel } from "./pitchPanel";
+import { PLUGINS, type PluginContext } from "./plugins";
+
+function confBadge(c: Confidence): string {
+  const label = c === "high" ? "High" : c === "medium" ? "Medium" : "Low";
+  return `<span class="conf conf-${c}"><span class="conf-dot"></span>${label} confidence</span>`;
+}
+
+function esc(s: string): string {
+  return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+}
+
+export function renderResults(container: HTMLElement, result: AnalysisResult): void {
+  const { key, bpm, tuning } = result;
+  const keyNote = pcName(key.tonic);
+  const scaleName = key.scale === "major" ? "Major" : "Minor";
+
+  const ctx: PluginContext = {
+    keyNote,
+    scaleName,
+    a4: tuning.hz,
+    cents: tuning.cents,
+    detuned: tuning.detuned,
+  };
+
+  const copyText = `Key: ${keyNote} | Scale: ${scaleName} | A4: ${tuning.hz.toFixed(
+    1,
+  )} Hz | BPM: ${bpm.bpmDisplay}`;
+
+  const tuningLine = tuning.detuned
+    ? `A4 = ${tuning.hz.toFixed(1)} Hz (${tuning.cents > 0 ? "+" : ""}${tuning.cents.toFixed(
+        0,
+      )} cents, detuned)`
+    : `A4 = ${tuning.hz.toFixed(1)} Hz (in tune)`;
+
+  const runnerUp = key.runnerUp
+    ? `<p class="runner-up">Could also be <strong>${esc(key.runnerUp.label)}</strong></p>`
+    : "";
+
+  const noTonal = !key.hasTonalCenter
+    ? `<p class="warn-note">No clear tonal centre detected (this may be drums-only or atonal). The key below is a best guess — trust it less.</p>`
+    : "";
+
+  container.innerHTML = `
+  <div class="results" role="region" aria-label="Analysis results">
+    ${noTonal}
+    <div class="result-grid">
+
+      <div class="card big-card key-card">
+        <div class="card-label">KEY</div>
+        <div class="big-value">${esc(key.label)}</div>
+        <div class="sub">relative: <strong>${esc(key.relativeLabel)}</strong> · ${esc(
+          key.camelot,
+        )}</div>
+        ${runnerUp}
+        <div class="badges">${confBadge(key.confidence)}</div>
+        <div class="scale-notes">
+          <span class="scale-notes-label">Scale notes</span>
+          <div class="notes">${key.scaleNotes.map((n) => `<span class="note">${esc(n)}</span>`).join("")}</div>
+        </div>
+      </div>
+
+      <div class="card big-card bpm-card">
+        <div class="card-label">BPM</div>
+        <div class="big-value">${esc(bpm.bpmDisplay)}</div>
+        <div class="sub">${esc(bpm.altDisplay)} <span class="muted">${esc(bpm.altLabel)}</span></div>
+        <div class="badges">${confBadge(bpm.confidence)}</div>
+      </div>
+
+      <div class="card tuning-card">
+        <div class="card-label">TUNING</div>
+        <div class="med-value ${tuning.detuned ? "is-detuned" : "is-intune"}">${esc(tuningLine)}</div>
+      </div>
+    </div>
+
+    <!-- In-results ad slot (fixed height; never beside the controls) -->
+    <div class="ad-slot ad-results" data-ad="results" aria-hidden="true"></div>
+
+    <div class="card setup-card">
+      <h2>How to set your pitch corrector</h2>
+      <div class="setup-head">
+        <label for="plugin-select" class="setup-label">Your plugin</label>
+        <select id="plugin-select" class="plugin-select">
+          ${PLUGINS.map(
+            (p) =>
+              `<option value="${p.id}">${esc(p.name)}${p.free ? " (free)" : ""}</option>`,
+          ).join("")}
+        </select>
+      </div>
+
+      <div class="setup-body">
+        <div class="setup-steps" id="setup-steps"></div>
+        <div class="setup-visual">${renderPitchPanel({
+          keyNote,
+          scaleName,
+          a4Display: tuning.hz.toFixed(1),
+          detuned: tuning.detuned,
+        })}</div>
+      </div>
+
+      <div class="setup-foot">
+        <button class="btn copy-btn" id="copy-btn" type="button" data-copy="${esc(copyText)}">
+          Copy settings
+        </button>
+        <code class="copy-preview">${esc(copyText)}</code>
+      </div>
+    </div>
+
+    <div class="analyze-again-wrap">
+      <button class="btn btn-ghost" id="analyze-again" type="button">↺ Analyze another beat</button>
+    </div>
+  </div>`;
+
+  // Plugin picker
+  const select = container.querySelector<HTMLSelectElement>("#plugin-select")!;
+  const stepsEl = container.querySelector<HTMLDivElement>("#setup-steps")!;
+  const renderSteps = (id: string) => {
+    const plugin = PLUGINS.find((p) => p.id === id) ?? PLUGINS[0];
+    const steps = plugin.steps(ctx);
+    stepsEl.innerHTML = `<ol>${steps.map((s) => `<li>${esc(s)}</li>`).join("")}</ol>`;
+  };
+  renderSteps(select.value);
+  select.addEventListener("change", () => renderSteps(select.value));
+
+  // Copy button
+  const copyBtn = container.querySelector<HTMLButtonElement>("#copy-btn")!;
+  copyBtn.addEventListener("click", async () => {
+    try {
+      await navigator.clipboard.writeText(copyText);
+      copyBtn.textContent = "Copied ✓";
+      setTimeout(() => (copyBtn.textContent = "Copy settings"), 1600);
+    } catch {
+      copyBtn.textContent = "Press Ctrl/Cmd+C";
+    }
+  });
+}
