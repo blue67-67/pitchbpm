@@ -3,8 +3,8 @@
 // ─────────────────────────────────────────────────────────────────────────
 
 export const config = {
-  // Placeholder brand name — pick a domain later and change this one string.
-  SITE_NAME: "KeyDrop",
+  // Brand name shown across the site.
+  SITE_NAME: "PitchBPM",
 
   // Optional footer credit link. Off by default. Set show:true to enable.
   footerLink: {

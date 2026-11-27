@@ -40,7 +40,7 @@ const og = `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" vi
 
   <!-- brand row -->
   ${mark(96, 90, 26)}
-  <text x="140" y="100" font-family="Segoe UI, Arial, sans-serif" font-size="38" font-weight="700" fill="${TEXT}">KeyDrop</text>
+  <text x="140" y="100" font-family="Segoe UI, Arial, sans-serif" font-size="38" font-weight="700" fill="${TEXT}">PitchBPM</text>
 
   <!-- headline -->
   <text x="90" y="270" font-family="Segoe UI, Arial, sans-serif" font-size="88" font-weight="800" fill="${TEXT}" letter-spacing="-2">Find the <tspan fill="${ACCENT}">key</tspan>, <tspan fill="${ACCENT}">BPM</tspan></text>

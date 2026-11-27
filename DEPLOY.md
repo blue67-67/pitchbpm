@@ -1,18 +1,14 @@
-# Deploying KeyDrop
+# Deploying PitchBPM
 
 Static site — build to `dist/` and host it anywhere. Free HTTPS on all options
 below. Publish **before** applying to AdSense (AdSense reviews a live site).
 
-## 0. One-time prep (do this first)
+## 0. One-time prep
 
-Pick your domain, then replace `example.com` everywhere it appears:
-
-- `index.html` — `<link rel="canonical">`, `og:url`, and the footer **Source code** link
-- `public/robots.txt` and `public/sitemap.xml`
-- `src/config.ts` → `SITE_NAME` (your brand)
-
-Point the footer "Source code" link at your public GitHub repo — this is how you
-satisfy the AGPL license (see README).
+Already done: brand is **PitchBPM**, domain is **pitchbpm.com** (canonical/OG tags,
+`robots.txt`, `sitemap.xml`, `SITE_NAME`), and the footer **Source code** link
+points at the public GitHub repo (satisfies AGPL). If you ever switch domain,
+find-replace `pitchbpm.com`.
 
 ---
 

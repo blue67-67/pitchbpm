@@ -1,4 +1,4 @@
-# KeyDrop — Free Key, BPM & Tuning Finder for Beats
+# PitchBPM — Free Key, BPM & Tuning Finder for Beats
 
 A single-purpose website: an artist drops in a beat (MP3/WAV) and instantly gets
 the **key**, **BPM**, and **tuning** (A4 Hz / cents), plus exactly how to set
@@ -7,7 +7,7 @@ their Auto-Tune / pitch corrector to match — with a visual.
 Everything runs **100% in the browser**. The audio file never leaves the device,
 so hosting costs are ~$0 and it's privacy-friendly by design.
 
-> `SITE_NAME` ("KeyDrop") is a placeholder — change it in `src/config.ts` once
+> `SITE_NAME` ("PitchBPM") is a placeholder — change it in `src/config.ts` once
 > you pick a domain.
 
 ---
@@ -121,8 +121,8 @@ This project uses **Essentia.js, which is AGPL-3.0**. You chose to **open-source
 the site, which satisfies AGPL cleanly:
 
 - AGPL's network clause means anyone who **uses** the site must be able to get its
-  **complete source code**. The footer links to the source — point that link
-  (and the `https://example.com/source` placeholder) at your public repo.
+  **complete source code**. The footer links to the source (already pointed at the
+  public repo: https://github.com/blue67-67/keydrop).
 - AGPL does **not** restrict ads or charging money. You keep all ad revenue.
 - If you ever want to close the source, buy a **commercial Essentia license** from
   UPF's Music Technology Group instead.
@@ -161,12 +161,12 @@ versions; where a control was uncertain it's marked in code:
 
 **Launch / legal / SEO**
 
-- [ ] Replace `example.com` in `index.html` (canonical, OG, source link),
-      `public/robots.txt`, and `public/sitemap.xml` with your real domain.
+- [x] ~~Set brand + domain~~ — done: **PitchBPM / pitchbpm.com** across pages,
+      sitemap and robots (find-replace `pitchbpm.com` if you switch domains).
 - [x] ~~Add a real `/og-image.png`~~ — done (plus `favicon.svg`, `favicon-32.png`,
       `apple-touch-icon.png`). Regenerate anytime with `npm run assets` after
       editing `scripts/gen-assets.mjs`.
-- [ ] Point the footer **"Source code"** link at your public repo (AGPL requirement).
+- [x] ~~Point the footer **"Source code"** link at your public repo~~ — done (AGPL).
 - [ ] `public/ads.txt` — replace `pub-0000000000000000` with your AdSense publisher id.
 - [ ] `src/config.ts` — AdSense publisher id + 3 slot ids.
 - [ ] Privacy page — add a real **contact** email/link.
