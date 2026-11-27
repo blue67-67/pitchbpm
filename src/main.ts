@@ -93,6 +93,12 @@ async function handleFile(file: File) {
       setProgress(0.1 + msg.progress * 0.9, msg.stage);
     } else if (msg.type === "result") {
       w.removeEventListener("message", onMessage);
+      // Beats are relative to the trimmed analysis signal; shift them back onto
+      // the full-file timeline so the waveform beat grid lines up.
+      const off = prepared.trimStartSec;
+      if (off > 0) {
+        msg.result.bpm.beats = msg.result.bpm.beats.map((b) => b + off);
+      }
       showResults(msg.result, file);
     } else if (msg.type === "error") {
       w.removeEventListener("message", onMessage);

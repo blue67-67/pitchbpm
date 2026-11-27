@@ -42,9 +42,10 @@ export function validateFile(file: File): ValidationResult {
 }
 
 export interface PreparedAudio {
-  samples: Float32Array; // mono, 44.1 kHz
+  samples: Float32Array; // mono, 44.1 kHz, leading/trailing silence trimmed
   sampleRate: number; // always TARGET_SR
-  durationSec: number;
+  durationSec: number; // full (untrimmed) duration
+  trimStartSec: number; // seconds trimmed from the front (offset beats by this)
 }
 
 type AudioCtxCtor = typeof AudioContext;
@@ -80,12 +81,45 @@ export async function decodeAndPrepare(
   }
 
   onStage?.("Preparing audio");
-  const samples = await downmixResample(decoded);
+  const full = await downmixResample(decoded);
+  const { start, end } = silenceBounds(full, TARGET_SR);
+  const trimmed = start > 0 || end < full.length ? full.slice(start, end) : full;
   return {
-    samples,
+    samples: trimmed,
     sampleRate: TARGET_SR,
-    durationSec: samples.length / TARGET_SR,
+    durationSec: full.length / TARGET_SR,
+    trimStartSec: start / TARGET_SR,
   };
+}
+
+/**
+ * Find the first and last samples that rise above a silence threshold, so
+ * leading/trailing quiet (MP3 encoder padding, or silence a producer left on
+ * the ends) doesn't skew beat/key detection. A small guard keeps the first
+ * transient intact. Callers offset beat positions by `start` to re-align the
+ * grid with the untrimmed waveform.
+ */
+function silenceBounds(x: Float32Array, sampleRate: number): { start: number; end: number } {
+  let peak = 0;
+  for (let i = 0; i < x.length; i++) {
+    const a = Math.abs(x[i]);
+    if (a > peak) peak = a;
+  }
+  if (peak === 0) return { start: 0, end: x.length };
+  const thresh = Math.max(peak * 0.01, 0.0008); // ~-40 dB rel to peak, with a floor
+  let start = 0;
+  while (start < x.length && Math.abs(x[start]) < thresh) start++;
+  let end = x.length;
+  while (end > start && Math.abs(x[end - 1]) < thresh) end--;
+  // Only act on meaningful silence (>50 ms); otherwise leave it alone.
+  const minTrim = Math.floor(0.05 * sampleRate);
+  if (start < minTrim) start = 0;
+  if (x.length - end < minTrim) end = x.length;
+  // Keep a 30 ms guard before the first onset so we never clip the transient.
+  const guard = Math.floor(0.03 * sampleRate);
+  start = Math.max(0, start - guard);
+  end = Math.min(x.length, end + guard);
+  return { start, end };
 }
 
 /** Downmix to mono and resample to 44.1 kHz using OfflineAudioContext (high
