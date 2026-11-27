@@ -1,3 +1,4 @@
+/// <reference types="vite/client" />
 import "./styles.css";
 import { config } from "./config";
 import { validateFile, decodeAndPrepare } from "./audio/decode";
@@ -209,3 +210,13 @@ initConsent();
 initAnalytics();
 // Ads after first paint so they never block the tool rendering.
 requestAnimationFrame(() => initAds());
+
+// Register the service worker (production only) so the site is installable as a
+// lightweight desktop/mobile app and launches instantly.
+if (import.meta.env.PROD && "serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("/sw.js").catch(() => {
+      /* install is a progressive enhancement; ignore failures */
+    });
+  });
+}

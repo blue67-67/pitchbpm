@@ -89,9 +89,19 @@ function renderPng(svg, width, file) {
   console.log(`  wrote ${file} (${width}px, ${(png.length / 1024).toFixed(0)} KB)`);
 }
 
+// Maskable PWA icon: full-bleed background with the mark in the safe zone
+// (smaller + centered) so OS masking never clips it.
+const faviconMaskable = `<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+  <rect width="512" height="512" fill="${BG}"/>
+  ${mark(256, 256, 110)}
+</svg>`;
+
 renderPng(og, 1200, "og-image.png");
 renderPng(favicon, 32, "favicon-32.png");
 renderPng(favicon, 180, "apple-touch-icon.png");
+renderPng(favicon, 192, "icon-192.png");
+renderPng(favicon, 512, "icon-512.png");
+renderPng(faviconMaskable, 512, "icon-512-maskable.png");
 writeFileSync(join(PUBLIC, "favicon.svg"), favicon);
 console.log("  wrote favicon.svg");
 console.log("Done.");
