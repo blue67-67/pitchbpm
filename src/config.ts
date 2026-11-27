@@ -18,12 +18,14 @@ export const config = {
   // To go live: set enabled:true, fill in your publisher id + slot ids, and
   // put the same publisher id in /public/ads.txt.
   ads: {
+    // Keep false until AdSense approves the site; placeholders show meanwhile.
+    // Flip to true + add the 3 slot ids after approval to show live ads.
     enabled: false,
-    publisherId: "ca-pub-XXXXXXXXXXXXXXXX", // TODO(verify): your AdSense publisher id
+    publisherId: "ca-pub-9294366628847258",
     slots: {
-      leaderboard: "0000000000", // TODO(verify): top banner slot id
-      results: "0000000001", // TODO(verify): in-results slot id
-      mobile: "0000000002", // TODO(verify): responsive mobile slot id
+      leaderboard: "0000000000", // TODO(verify): top banner slot id (after approval)
+      results: "0000000001", // TODO(verify): in-results slot id (after approval)
+      mobile: "0000000002", // TODO(verify): responsive mobile slot id (after approval)
     },
   },
 

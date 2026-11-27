@@ -1,6 +1,3 @@
 # ads.txt — authorized digital sellers
-# Replace the publisher id below with YOUR Google AdSense publisher id, then
-# redeploy. Until this lists your real id, AdSense will treat inventory as
-# unauthorized. Format: <domain>, <publisher id>, <relationship>, <cert id>
-# TODO(verify): replace pub-0000000000000000 with your AdSense publisher id.
-google.com, pub-0000000000000000, DIRECT, f08c47fec0942fa0
+# Format: <domain>, <publisher id>, <relationship>, <cert id>
+google.com, pub-9294366628847258, DIRECT, f08c47fec0942fa0
