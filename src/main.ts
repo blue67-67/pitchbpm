@@ -220,3 +220,27 @@ if (import.meta.env.PROD && "serviceWorker" in navigator) {
     });
   });
 }
+
+// "Install app" button — appears only when the browser offers installation
+// (Chromium desktop/Android), and triggers the native install prompt.
+interface BeforeInstallPromptEvent extends Event {
+  prompt: () => Promise<void>;
+  userChoice: Promise<{ outcome: string }>;
+}
+let deferredInstall: BeforeInstallPromptEvent | null = null;
+const installBtn = document.querySelector<HTMLButtonElement>("#install-btn");
+window.addEventListener("beforeinstallprompt", (e) => {
+  e.preventDefault();
+  deferredInstall = e as BeforeInstallPromptEvent;
+  if (installBtn) installBtn.hidden = false;
+});
+installBtn?.addEventListener("click", async () => {
+  if (!deferredInstall) return;
+  await deferredInstall.prompt();
+  await deferredInstall.userChoice;
+  deferredInstall = null;
+  installBtn.hidden = true;
+});
+window.addEventListener("appinstalled", () => {
+  if (installBtn) installBtn.hidden = true;
+});
