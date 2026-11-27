@@ -47,8 +47,9 @@ export function initPreview(container: HTMLElement, data: PreviewData): () => vo
     <div class="preview-head">
       <h2>Preview</h2>
       <button class="btn btn-ghost btn-small download-tagged" type="button"
-              title="Download your file renamed with the BPM and key">
-        ⬇ Download tagged <span class="muted">(${bpm.bpmDisplay} BPM · ${keyNote} ${scaleName})</span>
+              title="Download your beat with the BPM and key added to the file name">
+        ⬇ Download this beat with the BPM and Key attached
+        <span class="muted">(${bpm.bpmDisplay} BPM · ${keyNote} ${scaleName})</span>
       </button>
     </div>
 

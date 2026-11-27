@@ -248,6 +248,20 @@ a:hover {
 .results {
   margin-top: 24px;
 }
+.results-topbar {
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: 12px;
+}
+.bpm-filename {
+  margin-top: 10px;
+  max-width: 100%;
+  color: var(--text-dim);
+  font-size: 0.82rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
 .result-grid {
   display: grid;
   grid-template-columns: 1fr 1fr;

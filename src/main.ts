@@ -123,13 +123,14 @@ function showResults(result: AnalysisResult, file: File) {
   initAds();
   resultsSection.scrollIntoView({ behavior: "smooth", block: "start" });
 
-  const again = document.querySelector<HTMLButtonElement>("#analyze-again");
-  again?.addEventListener("click", () => {
-    stopPreview();
-    setView("idle");
-    fileInput.value = "";
-    toolSection.scrollIntoView({ behavior: "smooth", block: "start" });
-  });
+  document.querySelectorAll<HTMLButtonElement>(".analyze-again-btn").forEach((again) =>
+    again.addEventListener("click", () => {
+      stopPreview();
+      setView("idle");
+      fileInput.value = "";
+      toolSection.scrollIntoView({ behavior: "smooth", block: "start" });
+    }),
+  );
 }
 
 // ── Drop zone wiring (mouse + keyboard + drag/drop) ───────────────────────

@@ -62,6 +62,9 @@ export function renderResults(
 
   container.innerHTML = `
   <div class="results" role="region" aria-label="Analysis results">
+    <div class="results-topbar">
+      <button class="btn btn-ghost btn-small analyze-again-btn" type="button">↺ Analyze another beat</button>
+    </div>
     ${noTonal}
     <div class="result-grid">
 
@@ -84,6 +87,7 @@ export function renderResults(
         <div class="big-value">${esc(bpm.bpmDisplay)}</div>
         <div class="sub">${esc(bpm.altDisplay)} <span class="muted">${esc(bpm.altLabel)}</span></div>
         <div class="badges">${confBadge(bpm.confidence)}</div>
+        <div class="bpm-filename" title="${esc(file.name)}">${esc(file.name)}</div>
       </div>
 
       <div class="card tuning-card">
@@ -129,7 +133,7 @@ export function renderResults(
     </div>
 
     <div class="analyze-again-wrap">
-      <button class="btn btn-ghost" id="analyze-again" type="button">↺ Analyze another beat</button>
+      <button class="btn btn-ghost analyze-again-btn" id="analyze-again" type="button">↺ Analyze another beat</button>
     </div>
   </div>`;
 
