@@ -122,7 +122,7 @@ the site, which satisfies AGPL cleanly:
 
 - AGPL's network clause means anyone who **uses** the site must be able to get its
   **complete source code**. The footer links to the source (already pointed at the
-  public repo: https://github.com/blue67-67/keydrop).
+  public repo: https://github.com/blue67-67/pitchbpm).
 - AGPL does **not** restrict ads or charging money. You keep all ad revenue.
 - If you ever want to close the source, buy a **commercial Essentia license** from
   UPF's Music Technology Group instead.
