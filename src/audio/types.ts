@@ -40,6 +40,7 @@ export interface BpmResult {
   confidence: Confidence;
   confidenceScore: number; // 0..1
   raw: number; // exactly what the beat tracker returned
+  beats: number[]; // detected beat positions, seconds (for beat grid + metronome)
 }
 
 export interface AnalysisResult {

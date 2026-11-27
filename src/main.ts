@@ -1,7 +1,7 @@
 import "./styles.css";
 import { config } from "./config";
 import { validateFile, decodeAndPrepare } from "./audio/decode";
-import { renderResults } from "./ui/results";
+import { renderResults, stopPreview } from "./ui/results";
 import { initAds } from "./ads/ads";
 import { initAnalytics } from "./analytics";
 import type { WorkerRequest, WorkerResponse, AnalysisResult } from "./audio/types";
@@ -73,6 +73,7 @@ async function handleFile(file: File) {
     return;
   }
 
+  stopPreview(); // tear down any previous preview before a new analysis
   setView("analyzing");
   setProgress(0.01, "Reading file");
 
@@ -92,7 +93,7 @@ async function handleFile(file: File) {
       setProgress(0.1 + msg.progress * 0.9, msg.stage);
     } else if (msg.type === "result") {
       w.removeEventListener("message", onMessage);
-      showResults(msg.result);
+      showResults(msg.result, file);
     } else if (msg.type === "error") {
       w.removeEventListener("message", onMessage);
       showError(`Analysis failed: ${msg.message}`);
@@ -109,8 +110,8 @@ async function handleFile(file: File) {
   w.postMessage(req, [prepared.samples.buffer]);
 }
 
-function showResults(result: AnalysisResult) {
-  renderResults(resultsSection, result);
+function showResults(result: AnalysisResult, file: File) {
+  renderResults(resultsSection, result, file);
   setView("results");
   // Re-init the in-results ad slot that was just rendered.
   initAds();
@@ -118,6 +119,7 @@ function showResults(result: AnalysisResult) {
 
   const again = document.querySelector<HTMLButtonElement>("#analyze-again");
   again?.addEventListener("click", () => {
+    stopPreview();
     setView("idle");
     fileInput.value = "";
     toolSection.scrollIntoView({ behavior: "smooth", block: "start" });

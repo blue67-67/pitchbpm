@@ -381,6 +381,144 @@ a:hover {
   margin: 0 0 16px;
 }
 
+/* ── Audio preview ─────────────────────────────────── */
+.preview-card {
+  margin-top: 16px;
+}
+.preview-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
+  flex-wrap: wrap;
+}
+.preview-head h2 {
+  margin: 0;
+  font-size: 1.25rem;
+}
+.download-tagged {
+  white-space: nowrap;
+}
+.download-tagged .muted {
+  font-weight: 400;
+}
+.wave-wrap {
+  background: var(--bg-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 10px 12px;
+}
+.wave {
+  width: 100%;
+  min-height: 96px;
+}
+.transport {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 12px;
+  flex-wrap: wrap;
+}
+.transport-spacer {
+  flex: 1 1 auto;
+}
+.pv-play {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 0;
+  background: var(--accent);
+  color: #06281d;
+  font-size: 1.1rem;
+  cursor: pointer;
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: filter 0.15s, transform 0.05s;
+}
+.pv-play:hover {
+  filter: brightness(1.08);
+}
+.pv-play:active {
+  transform: translateY(1px);
+}
+.pv-time {
+  font-variant-numeric: tabular-nums;
+  color: var(--text-dim);
+  font-size: 0.95rem;
+}
+.pv-chip {
+  background: var(--panel-2);
+  border: 1px solid var(--border);
+  color: var(--text-dim);
+  border-radius: 999px;
+  padding: 7px 14px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: color 0.15s, border-color 0.15s, background 0.15s;
+}
+.pv-chip:hover {
+  color: var(--text);
+}
+.pv-chip.on {
+  color: var(--accent);
+  border-color: var(--accent);
+  background: rgba(110, 231, 183, 0.1);
+}
+.pv-loop-clear.on,
+.pv-loop-clear {
+  color: var(--accent-2);
+  border-color: rgba(56, 189, 248, 0.5);
+}
+.pv-adjust {
+  margin-top: 14px;
+  border-top: 1px solid var(--border);
+  padding-top: 12px;
+}
+.pv-adjust summary {
+  cursor: pointer;
+  color: var(--text-dim);
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+.pv-controls {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 14px 24px;
+  margin-top: 14px;
+}
+.pv-ctl {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 0.85rem;
+  color: var(--text-dim);
+}
+.pv-ctl input[type="range"] {
+  width: 100%;
+  accent-color: var(--accent);
+}
+.pv-val {
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+.pv-ctl-label {
+  color: var(--text-dim);
+}
+.pv-pitch-btns {
+  display: flex;
+  gap: 8px;
+}
+.pv-hint {
+  grid-column: 1 / -1;
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.82rem;
+}
+
 /* ── Setup / pitch-corrector card ──────────────────── */
 .setup-card {
   margin-top: 16px;

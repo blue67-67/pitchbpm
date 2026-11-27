@@ -3,6 +3,18 @@ import { pcName } from "../audio/theory";
 import { renderPitchPanel } from "./pitchPanel";
 import { PLUGINS, type PluginContext } from "./plugins";
 
+// Holds the teardown for the currently-mounted audio preview (wavesurfer +
+// metronome AudioContext + object URL), so we can stop it cleanly. The preview
+// module (and wavesurfer) is lazy-loaded so it stays out of the landing-page
+// bundle. A token guards against a stale async import mounting after reset.
+let activeCleanup: (() => void) | null = null;
+let previewToken = 0;
+export function stopPreview(): void {
+  previewToken++;
+  activeCleanup?.();
+  activeCleanup = null;
+}
+
 function confBadge(c: Confidence): string {
   const label = c === "high" ? "High" : c === "medium" ? "Medium" : "Low";
   return `<span class="conf conf-${c}"><span class="conf-dot"></span>${label} confidence</span>`;
@@ -12,10 +24,15 @@ function esc(s: string): string {
   return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 }
 
-export function renderResults(container: HTMLElement, result: AnalysisResult): void {
+export function renderResults(
+  container: HTMLElement,
+  result: AnalysisResult,
+  file: File,
+): void {
+  stopPreview();
   const { key, bpm, tuning } = result;
   const keyNote = pcName(key.tonic);
-  const scaleName = key.scale === "major" ? "Major" : "Minor";
+  const scaleName: "Major" | "Minor" = key.scale === "major" ? "Major" : "Minor";
 
   const ctx: PluginContext = {
     keyNote,
@@ -74,6 +91,9 @@ export function renderResults(container: HTMLElement, result: AnalysisResult): v
         <div class="med-value ${tuning.detuned ? "is-detuned" : "is-intune"}">${esc(tuningLine)}</div>
       </div>
     </div>
+
+    <!-- Audio preview (waveform, transport, beat grid, metronome, loop, tempo) -->
+    <div class="card preview-card" id="preview-card"></div>
 
     <!-- In-results ad slot (fixed height; never beside the controls) -->
     <div class="ad-slot ad-results" data-ad="results" aria-hidden="true"></div>
@@ -134,5 +154,13 @@ export function renderResults(container: HTMLElement, result: AnalysisResult): v
     } catch {
       copyBtn.textContent = "Press Ctrl/Cmd+C";
     }
+  });
+
+  // Audio preview — lazy-loaded (keeps wavesurfer out of the landing bundle).
+  const previewEl = container.querySelector<HTMLElement>("#preview-card")!;
+  const myToken = ++previewToken;
+  void import("./preview").then(({ initPreview }) => {
+    if (myToken !== previewToken) return; // superseded by a newer render/reset
+    activeCleanup = initPreview(previewEl, { file, bpm, keyNote, scaleName });
   });
 }

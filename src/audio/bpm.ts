@@ -37,11 +37,18 @@ export function detectBpm(essentia: EssentiaLike, signal: Float32Array): BpmResu
   const vec = essentia.arrayToVector(signal);
   let raw = 0;
   let confRaw = 0;
+  let beats: number[] = [];
   try {
     const r = essentia.RhythmExtractor2013(vec, 208, "multifeature", 40);
     raw = r.bpm;
     confRaw = r.confidence;
-    // Free the vectors Essentia allocated for the beat grid.
+    // Capture the actual beat positions (seconds) before freeing the vectors —
+    // these drive the waveform beat grid and the synced metronome.
+    try {
+      beats = Array.from(essentia.vectorToArray(r.ticks)).map((t) => Math.round(t * 1000) / 1000);
+    } catch {
+      beats = [];
+    }
     r.ticks?.delete?.();
     r.estimates?.delete?.();
     r.bpmIntervals?.delete?.();
@@ -68,5 +75,6 @@ export function detectBpm(essentia: EssentiaLike, signal: Float32Array): BpmResu
     confidence,
     confidenceScore: Math.round(confidenceScore * 100) / 100,
     raw: Math.round(raw * 10) / 10,
+    beats,
   };
 }
