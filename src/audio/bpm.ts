@@ -60,10 +60,28 @@ export function detectBpm(essentia: EssentiaLike, signal: Float32Array): BpmResu
   const mainFmt = fmtTempo(main);
   const altFmt = fmtTempo(alt);
 
-  const confidenceScore = Math.max(0, Math.min(1, confRaw / CONF_MAX));
+  // Essentia's numeric confidence runs low on trap/plugg (sparse kicks, hi-hat
+  // rolls, 808 slides) even when the tempo is correct. So we also measure how
+  // REGULAR the detected beat grid is: evenly-spaced beats => reliable tempo,
+  // whatever Essentia's internal score says. This is a real signal, not a fudge.
+  let regularity = 0;
+  if (beats.length >= 4) {
+    const ibis: number[] = [];
+    for (let i = 1; i < beats.length; i++) ibis.push(beats[i] - beats[i - 1]);
+    const sorted = [...ibis].sort((a, b) => a - b);
+    const med = sorted[sorted.length >> 1];
+    if (med > 0) {
+      const within = ibis.filter((d) => Math.abs(d - med) / med <= 0.1).length;
+      regularity = within / ibis.length;
+    }
+  }
+
+  const rawScore = Math.max(0, Math.min(1, confRaw / CONF_MAX));
+  const confidenceScore = Math.max(0, Math.min(1, 0.55 * rawScore + 0.45 * regularity));
+
   let confidence: Confidence = "low";
-  if (confRaw >= 3.5) confidence = "high";
-  else if (confRaw >= 1.5) confidence = "medium";
+  if (confRaw >= 3 || (regularity >= 0.85 && beats.length >= 8)) confidence = "high";
+  else if (confRaw >= 1 || (regularity >= 0.6 && beats.length >= 6)) confidence = "medium";
 
   return {
     bpm: main,
