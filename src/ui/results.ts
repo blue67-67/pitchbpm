@@ -1,5 +1,6 @@
 import type { AnalysisResult, Confidence } from "../audio/types";
-import { pcName } from "../audio/theory";
+import { pcName, parallelKey, keyLabel, compatibleKeys } from "../audio/theory";
+import { renderKeyboard } from "./keyboard";
 import { renderPitchPanel } from "./pitchPanel";
 import { PLUGINS, type PluginContext } from "./plugins";
 import { add as saveBeat } from "../library/store";
@@ -61,6 +62,52 @@ export function renderResults(
     ? `<p class="warn-note">No clear tonal centre detected (this may be drums-only or atonal). The key below is a best guess — trust it less.</p>`
     : "";
 
+  // Expandable music-theory section: piano keyboard, scale notes, relative /
+  // parallel / Camelot, harmonically compatible keys, and any alternative keys
+  // other profiles heard.
+  const parallel = parallelKey(key.tonic, key.scale);
+  const parallelLabel = keyLabel(parallel.tonic, parallel.scale);
+  const compat = compatibleKeys(key.tonic, key.scale);
+  const altSet = new Set(Object.values(key.perProfile));
+  altSet.delete(key.label);
+  if (key.runnerUp) altSet.delete(key.runnerUp.label);
+  const alts = [...altSet];
+
+  const theorySection = `
+    <details class="card theory-card">
+      <summary><span class="theory-summary">🎹 Scale, keyboard &amp; compatible keys</span></summary>
+      <div class="theory-body">
+        <div class="kb-wrap">${renderKeyboard(key.tonic, key.scale)}</div>
+        <div class="scale-notes">
+          <span class="scale-notes-label">Scale notes</span>
+          <div class="notes">${key.scaleNotes.map((n) => `<span class="note">${esc(n)}</span>`).join("")}</div>
+        </div>
+        <div class="theory-grid">
+          <div><span class="theory-k">Relative</span> ${esc(key.relativeLabel)}</div>
+          <div><span class="theory-k">Parallel</span> ${esc(parallelLabel)}</div>
+          <div><span class="theory-k">Camelot</span> ${esc(key.camelot)}</div>
+        </div>
+        <div class="compat">
+          <span class="scale-notes-label">Mixes &amp; samples well with</span>
+          <div class="compat-list">
+            ${compat
+              .map(
+                (c) =>
+                  `<span class="compat-chip"><strong>${esc(c.label)}</strong> <span class="muted">${esc(
+                    c.camelot,
+                  )} · ${esc(c.relation)}</span></span>`,
+              )
+              .join("")}
+          </div>
+        </div>
+        ${
+          alts.length
+            ? `<p class="theory-alts muted">Other detectors also heard: ${alts.map(esc).join(", ")}</p>`
+            : ""
+        }
+      </div>
+    </details>`;
+
   container.innerHTML = `
   <div class="results" role="region" aria-label="Analysis results">
     <div class="results-topbar">
@@ -78,10 +125,6 @@ export function renderResults(
         )}</div>
         ${runnerUp}
         <div class="badges">${confBadge(key.confidence)}</div>
-        <div class="scale-notes">
-          <span class="scale-notes-label">Scale notes</span>
-          <div class="notes">${key.scaleNotes.map((n) => `<span class="note">${esc(n)}</span>`).join("")}</div>
-        </div>
       </div>
 
       <div class="card big-card bpm-card">
@@ -97,6 +140,8 @@ export function renderResults(
         <div class="med-value ${tuning.detuned ? "is-detuned" : "is-intune"}">${esc(tuningLine)}</div>
       </div>
     </div>
+
+    ${theorySection}
 
     <!-- Audio preview (waveform, transport, beat grid, metronome, loop, tempo) -->
     <div class="card preview-card" id="preview-card"></div>

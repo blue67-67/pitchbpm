@@ -52,6 +52,32 @@ export function scaleNotes(tonic: number, scale: Scale): string[] {
   return steps.map((s) => pcName(tonic + s));
 }
 
+/** The 7 scale-tone pitch classes (0..11) for the key — for the piano keyboard. */
+export function scalePitchClasses(tonic: number, scale: Scale): number[] {
+  const steps = scale === "major" ? MAJOR_STEPS : MINOR_STEPS;
+  return steps.map((s) => (tonic + s) % 12);
+}
+
+/** Harmonically compatible keys for mixing / sampling (Camelot neighbours):
+ *  the relative key, and the keys a perfect fifth up and down in the same mode. */
+export function compatibleKeys(
+  tonic: number,
+  scale: Scale,
+): Array<{ label: string; camelot: string; relation: string }> {
+  const rel = relativeKey(tonic, scale);
+  const up = { tonic: (tonic + 7) % 12, scale }; // +1 on the Camelot wheel
+  const down = { tonic: (tonic + 5) % 12, scale }; // -1 on the Camelot wheel
+  return [
+    { ...rel, relation: scale === "minor" ? "relative major" : "relative minor" },
+    { ...up, relation: "up a fifth" },
+    { ...down, relation: "down a fifth" },
+  ].map((k) => ({
+    label: keyLabel(k.tonic, k.scale),
+    camelot: camelot(k.tonic, k.scale),
+    relation: k.relation,
+  }));
+}
+
 /** Cents deviation of a tuning frequency from 440 Hz. */
 export function centsFrom440(hz: number): number {
   return 1200 * Math.log2(hz / 440);

@@ -559,6 +559,92 @@ a:hover {
   font-size: 0.82rem;
 }
 
+/* ── Scale / keyboard / compatible-keys section ────── */
+.theory-card {
+  margin-top: 16px;
+  padding: 0;
+}
+.theory-card > summary {
+  cursor: pointer;
+  padding: 18px 22px;
+  font-weight: 700;
+  list-style: none;
+}
+.theory-card > summary::-webkit-details-marker {
+  display: none;
+}
+.theory-card > summary::before {
+  content: "▸";
+  color: var(--text-dim);
+  margin-right: 10px;
+  display: inline-block;
+  transition: transform 0.15s;
+}
+.theory-card[open] > summary::before {
+  transform: rotate(90deg);
+}
+.theory-body {
+  padding: 0 22px 22px;
+}
+.kb-wrap {
+  background: var(--bg-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 12px;
+  overflow-x: auto;
+}
+.kb-svg {
+  width: 100%;
+  min-width: 420px;
+  height: auto;
+  display: block;
+}
+.kb-label {
+  font: 700 12px var(--font);
+}
+.kb-tonic {
+  font-weight: 800;
+}
+.theory-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 24px;
+  margin-top: 16px;
+}
+.theory-grid > div {
+  font-weight: 600;
+}
+.theory-k {
+  color: var(--text-dim);
+  font-weight: 700;
+  font-size: 0.72rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  margin-right: 8px;
+}
+.compat {
+  margin-top: 18px;
+  border-top: 1px solid var(--border);
+  padding-top: 14px;
+}
+.compat-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 8px;
+}
+.compat-chip {
+  background: var(--panel-2);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 6px 14px;
+  font-size: 0.9rem;
+}
+.theory-alts {
+  margin: 16px 0 0;
+  font-size: 0.85rem;
+}
+
 /* ── Setup / pitch-corrector card ──────────────────── */
 .setup-card {
   margin-top: 16px;
