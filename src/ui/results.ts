@@ -2,6 +2,7 @@ import type { AnalysisResult, Confidence } from "../audio/types";
 import { pcName } from "../audio/theory";
 import { renderPitchPanel } from "./pitchPanel";
 import { PLUGINS, type PluginContext } from "./plugins";
+import { add as saveBeat } from "../library/store";
 
 // Holds the teardown for the currently-mounted audio preview (wavesurfer +
 // metronome AudioContext + object URL), so we can stop it cleanly. The preview
@@ -63,6 +64,7 @@ export function renderResults(
   container.innerHTML = `
   <div class="results" role="region" aria-label="Analysis results">
     <div class="results-topbar">
+      <button class="btn btn-small save-library-btn" id="save-library" type="button">⭐ Save to library</button>
       <button class="btn btn-ghost btn-small analyze-again-btn" type="button">↺ Analyze another beat</button>
     </div>
     ${noTonal}
@@ -157,6 +159,39 @@ export function renderResults(
       setTimeout(() => (copyBtn.textContent = "Copy settings"), 1600);
     } catch {
       copyBtn.textContent = "Press Ctrl/Cmd+C";
+    }
+  });
+
+  // Save to library
+  const saveBtn = container.querySelector<HTMLButtonElement>("#save-library");
+  saveBtn?.addEventListener("click", () => {
+    const dot = file.name.lastIndexOf(".");
+    const title = dot > 0 ? file.name.slice(0, dot) : file.name;
+    const rec = saveBeat({
+      title,
+      producer: "",
+      source: "",
+      keyLabel: key.label,
+      keyNote,
+      scale: key.scale,
+      camelot: key.camelot,
+      bpm: bpm.bpm,
+      bpmDisplay: bpm.bpmDisplay,
+      tuningHz: tuning.hz,
+      detuned: tuning.detuned,
+      durationSec: result.durationSec,
+      dateAnalyzed: new Date().toISOString(),
+      notes: "",
+      tags: [],
+      status: "idea",
+      favorite: false,
+    });
+    if (rec) {
+      saveBtn.innerHTML = 'Saved ✓ · <a href="/library.html">View library</a>';
+      saveBtn.disabled = true;
+      saveBtn.classList.add("saved");
+    } else {
+      saveBtn.textContent = "Couldn't save (storage full?)";
     }
   });
 

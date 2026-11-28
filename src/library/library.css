@@ -1,0 +1,248 @@
+/* Beat library page styles (theme variables come from styles.css). */
+.lib-head {
+  padding: 28px 0 8px;
+}
+.lib-head h1 {
+  font-size: clamp(1.6rem, 4vw, 2.2rem);
+  margin: 0 0 4px;
+  letter-spacing: -0.02em;
+}
+.lib-sub {
+  color: var(--text-dim);
+  margin: 0;
+}
+.lib-empty {
+  background: var(--panel-1);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 40px 24px;
+  text-align: center;
+  margin-top: 16px;
+}
+.lib-empty p {
+  margin: 4px 0;
+}
+
+.lib-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+  margin: 16px 0 20px;
+}
+.lib-input {
+  background: var(--panel-2);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 9px 12px;
+  font-family: inherit;
+  font-size: 0.92rem;
+}
+.lib-input:focus {
+  outline: 2px solid var(--accent);
+  border-color: var(--accent);
+}
+#lib-search {
+  flex: 1 1 220px;
+  min-width: 180px;
+}
+.lib-bpm {
+  width: 96px;
+}
+.lib-fav {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--text-dim);
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+.lib-toolbar-right {
+  display: flex;
+  gap: 8px;
+  margin-left: auto;
+}
+
+.lib-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding-bottom: 40px;
+}
+.lib-noresults {
+  padding: 20px 0;
+}
+
+.beat-card {
+  background: var(--panel-1);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 14px 16px;
+}
+.beat-card.is-fav {
+  border-color: rgba(251, 191, 36, 0.5);
+}
+.beat-main {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.fav-btn {
+  background: none;
+  border: 0;
+  color: var(--warn);
+  font-size: 1.3rem;
+  cursor: pointer;
+  line-height: 1;
+  flex: 0 0 auto;
+}
+.beat-title-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  flex: 1 1 200px;
+  min-width: 160px;
+}
+.beat-title,
+.beat-producer,
+.beat-source,
+.beat-notes {
+  background: transparent;
+  border: 1px solid transparent;
+  color: var(--text);
+  font-family: inherit;
+  border-radius: 6px;
+  padding: 4px 6px;
+}
+.beat-title {
+  font-weight: 700;
+  font-size: 1.05rem;
+}
+.beat-producer {
+  color: var(--text-dim);
+  font-size: 0.85rem;
+}
+.beat-title:hover,
+.beat-producer:hover,
+.beat-source:hover,
+.beat-notes:hover {
+  border-color: var(--border);
+}
+.beat-title:focus,
+.beat-producer:focus,
+.beat-source:focus,
+.beat-notes:focus {
+  outline: none;
+  border-color: var(--accent);
+  background: var(--bg-2);
+}
+.beat-stats {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.stat-key {
+  font-weight: 700;
+  color: var(--accent);
+}
+.stat-chip {
+  background: var(--panel-2);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 3px 8px;
+  font-size: 0.82rem;
+  color: var(--text-dim);
+  white-space: nowrap;
+}
+.stat-chip.warn {
+  color: var(--warn);
+  border-color: rgba(251, 191, 36, 0.4);
+}
+.beat-status {
+  background: var(--panel-2);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 6px 8px;
+  font-family: inherit;
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+.del-btn {
+  background: none;
+  border: 0;
+  cursor: pointer;
+  font-size: 1rem;
+  opacity: 0.6;
+  flex: 0 0 auto;
+}
+.del-btn:hover {
+  opacity: 1;
+}
+.beat-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+  margin-top: 10px;
+}
+.tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  background: rgba(56, 189, 248, 0.12);
+  border: 1px solid rgba(56, 189, 248, 0.4);
+  color: var(--accent-2);
+  border-radius: 999px;
+  padding: 2px 6px 2px 10px;
+  font-size: 0.8rem;
+}
+.tag button {
+  background: none;
+  border: 0;
+  color: inherit;
+  cursor: pointer;
+  font-size: 0.9rem;
+  line-height: 1;
+}
+.tag-input {
+  background: transparent;
+  border: 1px dashed var(--border);
+  color: var(--text);
+  border-radius: 999px;
+  padding: 3px 10px;
+  font-size: 0.8rem;
+  font-family: inherit;
+  width: 80px;
+}
+.tag-input:focus {
+  outline: none;
+  border-color: var(--accent);
+}
+.beat-notes {
+  width: 100%;
+  margin-top: 10px;
+  resize: vertical;
+  font-size: 0.9rem;
+  border-color: var(--border);
+}
+.beat-foot {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 8px;
+  flex-wrap: wrap;
+}
+.beat-source {
+  flex: 1 1 200px;
+  font-size: 0.85rem;
+  border-color: var(--border);
+}
+.beat-date {
+  color: var(--muted);
+  font-size: 0.78rem;
+  white-space: nowrap;
+}

@@ -267,7 +267,17 @@ a:hover {
 .results-topbar {
   display: flex;
   justify-content: flex-end;
+  gap: 10px;
+  flex-wrap: wrap;
   margin-bottom: 12px;
+}
+.save-library-btn.saved {
+  background: var(--panel-2);
+  color: var(--ok);
+  cursor: default;
+}
+.save-library-btn.saved a {
+  color: var(--accent-2);
 }
 .bpm-filename {
   margin-top: 10px;
