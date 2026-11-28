@@ -796,6 +796,14 @@ a:hover {
   justify-content: center;
   margin: 0 auto;
   overflow: hidden;
+  /* Reserve space firmly so an ad (or placeholder) rendering in can never push
+     content below it — prevents cumulative layout shift. */
+  flex: 0 0 auto;
+  contain: layout;
+}
+.ad-leaderboard,
+.ad-results {
+  min-height: 90px;
 }
 .ad-leaderboard {
   width: 100%;
