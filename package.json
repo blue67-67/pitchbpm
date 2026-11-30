@@ -10,7 +10,8 @@
     "preview": "vite preview",
     "eval": "node --import tsx/esm eval/run.ts",
     "eval:gen": "node --import tsx/esm eval/gen-synthetic.ts",
-    "assets": "node scripts/gen-assets.mjs"
+    "assets": "node scripts/gen-assets.mjs",
+    "deploy": "npm run build && npx wrangler deploy"
   },
   "dependencies": {
     "essentia.js": "0.1.3",

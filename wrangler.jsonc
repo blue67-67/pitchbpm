@@ -1,0 +1,9 @@
+{
+  // Deploys the built site (dist/) to the existing "pitchbpm" Worker that serves
+  // pitchbpm.com as static assets. Deploy with: npm run deploy
+  "name": "pitchbpm",
+  "compatibility_date": "2025-01-01",
+  "assets": {
+    "directory": "./dist"
+  }
+}

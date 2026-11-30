@@ -7,3 +7,7 @@ dist
 eval/audio/*.mp3
 eval/audio/*.wav
 !eval/audio/.gitkeep
+
+# Cloudflare / local Claude settings
+.wrangler
+.claude/settings.local.json
